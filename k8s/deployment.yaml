@@ -1,0 +1,109 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: starttech-backend
+  namespace: starttech
+  labels:
+    app: starttech-backend
+
+spec:
+  replicas: 2
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  selector:
+    matchLabels:
+      app: starttech-backend
+
+  template:
+    metadata:
+      labels:
+        app: starttech-backend
+
+    spec:
+      containers:
+        - name: backend
+          image: BACKEND_IMAGE_PLACEHOLDER
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          env:
+            - name: PORT
+              value: "8080"
+
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: starttech-backend-secrets
+                  key: MONGO_URI
+
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: starttech-backend-secrets
+                  key: JWT_SECRET_KEY
+
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: starttech-backend-config
+                  key: DB_NAME
+
+            - name: ENABLE_CACHE
+              valueFrom:
+                configMapKeyRef:
+                  name: starttech-backend-config
+                  key: ENABLE_CACHE
+
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: starttech-backend-config
+                  key: REDIS_HOST
+
+            - name: LOG_FORMAT
+              valueFrom:
+                configMapKeyRef:
+                  name: starttech-backend-config
+                  key: LOG_FORMAT
+
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: starttech-backend-config
+                  key: LOG_LEVEL
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

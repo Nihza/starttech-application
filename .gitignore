@@ -1,0 +1,30 @@
+cat > .gitignore <<'EOF'
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Go build artifacts
+backend/*.exe
+backend/*.test
+backend/coverage.out
+backend/coverage.html
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Backup files
+*.cp
+
+EOF
