@@ -8,6 +8,6 @@ metadata:
 data:
   DB_NAME: "much_todo_db"
   ENABLE_CACHE: "true"
-  REDIS_HOST: "REDIS_ENDPOINT_PLACEHOLDER"
+  REDIS_HOST: "starttech-redis.kzyba7.ng.0001.use1.cache.amazonaws.com"
   LOG_FORMAT: "json"
   LOG_LEVEL: "INFO"
