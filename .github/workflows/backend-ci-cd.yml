@@ -135,6 +135,24 @@ jobs:
             --region us-east-1 \
             --name "${{ vars.EKS_CLUSTER_NAME }}"
 
+      - name: Diagnose EKS API connectivity
+        run: |
+          ENDPOINT=$(aws eks describe-cluster \
+            --name starttech-cluster \
+            --region us-east-1 \
+            --query 'cluster.endpoint' \
+            --output text)
+
+          HOST=${ENDPOINT#https://}
+
+          echo "EKS endpoint: $ENDPOINT"
+          echo "Resolved IP addresses:"
+          getent ahostsv4 "$HOST" || true
+
+          echo "Testing HTTPS connectivity:"
+          curl -sSvk --connect-timeout 10 \
+            "$ENDPOINT/health" -o /dev/null || true      
+
       - name: Create or Update Kubernetes Secrets
         env:
           MONGO_URI: ${{ secrets.MONGO_URI }}
