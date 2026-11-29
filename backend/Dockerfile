@@ -15,7 +15,9 @@ FROM alpine:3.22
 
 WORKDIR /app
 
-RUN apk add --no-cache curl ca-certificates
+RUN apk update && \
+    apk upgrade --no-cache && \
+    apk add --no-cache curl ca-certificates
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
